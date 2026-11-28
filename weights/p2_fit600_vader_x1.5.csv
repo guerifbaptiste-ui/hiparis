@@ -1,0 +1,15 @@
+feature,valence,arousal
+CENTER,0.564,0.4593
+SPREAD,0.1109,0.0848
+exclamation_density,0.0887,0.3989
+nrc_V_mean,0.5784,-0.0863
+nrc_A_mean,-0.0318,0.1721
+en_positive_frame_density,0.0788,0.0567
+en_negative_frame_density,-0.1053,0.2101
+en_thanks_density,0.1405,-0.1035
+en_confrontation_density,-1.0,1.0
+en_intensifier_density,0.2842,0.2211
+ctx_negation_scope_positive_fraction,-0.5317,0.3685
+ctx_negation_scope_negative_fraction,0.005,-0.0957
+vader_compound,0.5536,-0.1344
+vader_abs_compound,0.204,0.5185
