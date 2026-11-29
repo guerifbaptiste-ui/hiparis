@@ -122,4 +122,24 @@ footer .shell{display:flex;justify-content:space-between;align-items:center;gap:
 .heat-table td{text-align:center;padding:.5rem .4rem;border:0;border-radius:4px;font-variant-numeric:tabular-nums}
 .verdicts{display:grid;gap:.4rem;margin-bottom:1rem}
 .verdicts p{margin:0;background:#182840;border:1px solid #34445f;border-left:3px solid #6f8bff;border-radius:6px;padding:.65rem .9rem;color:#e3e9f8}
+
+.scoreplot{margin:1.2rem 0 .2rem;min-width:0}
+.scoreplot-axis,.scoreplot-row{display:grid;grid-template-columns:minmax(105px,150px) minmax(0,1fr) 78px;gap:.7rem;align-items:center}
+.scoreplot-axis{height:38px}
+.scoreplot-row{min-height:44px;border-top:1px solid #31415d}
+.scoreplot-name{font-size:.82rem;color:#dce5f8;line-height:1.25;overflow-wrap:anywhere}
+.scoreplot-value{text-align:right;color:#f5f7ff;font-size:.85rem;font-variant-numeric:tabular-nums}
+.scoreplot-rail{position:relative;height:34px;min-width:0}
+.scoreplot-tick{position:absolute;top:2px;transform:translateX(-50%);color:#aebcd6;font-size:.7rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scoreplot-tick:first-child{transform:none}
+.scoreplot-tick:last-child{transform:translateX(-100%)}
+.scoreplot-gridline{position:absolute;top:0;bottom:0;border-left:1px solid #34445f}
+.scoreplot-reference{position:absolute;top:0;bottom:0;border-left:2px dashed #a0acc4;z-index:1}
+.scoreplot-interval{position:absolute;top:50%;height:3px;transform:translateY(-50%);background:#aab8d1;border-radius:2px;z-index:2}
+.scoreplot-interval:before,.scoreplot-interval:after{content:"";position:absolute;top:-5px;height:13px;border-left:2px solid #aab8d1}
+.scoreplot-interval:before{left:0}.scoreplot-interval:after{right:0}
+.scoreplot-dot{position:absolute;top:50%;width:15px;height:15px;transform:translate(-50%,-50%);border:2px solid #15253e;border-radius:50%;box-shadow:0 0 0 1px #e1e9fa;z-index:3}
+.scoreplot-bar{position:absolute;top:50%;left:0;height:15px;transform:translateY(-50%);border-radius:0 4px 4px 0;z-index:2}
+.scoreplot-caption{font-size:.75rem;color:#aebcd6;line-height:1.5;margin:.75rem 0 0}
+@media(max-width:550px){.scoreplot-axis,.scoreplot-row{grid-template-columns:92px minmax(0,1fr) 48px;gap:.35rem}.scoreplot-name,.scoreplot-value{font-size:.7rem}.scoreplot-tick{font-size:.62rem}.scoreplot-tick:nth-child(even){display:none}}
 @media(max-width:700px){.key-results{grid-template-columns:1fr 1fr}}
