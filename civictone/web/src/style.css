@@ -153,6 +153,16 @@ footer .shell{display:flex;justify-content:space-between;align-items:center;gap:
 .emotion-map-ci{stroke-width:2;opacity:.55;pointer-events:none}
 .emotion-map-point{cursor:pointer;outline:none}
 .emotion-map-point:focus-visible .emotion-map-hit{stroke:#fff;stroke-width:2}
+.emotion-map-label{cursor:pointer}
+.emotion-map-leader{stroke:#8da0bd;stroke-width:1;opacity:.6;pointer-events:none}
+.emotion-map-label text{fill:#d8e3f8;font-family:Manrope,sans-serif;font-size:12px;font-weight:700;paint-order:stroke fill;stroke:#14233a;stroke-width:3px;stroke-linejoin:round}
+.emotion-map-label text.is-active{fill:#fff;font-weight:800}
+.submission-note{background:#14233a;border-block:1px solid #34445f}
+.submission-note .shell{display:flex;align-items:baseline;gap:1.5rem;padding:1rem 0}
+.submission-note span{flex:none;color:#ffb39f;font-size:.69rem;font-weight:800;letter-spacing:.13em}
+.submission-note p{margin:0;color:#c9d5eb;font-size:.85rem;line-height:1.6}
+.submission-note strong{color:#f3f6ff;font-weight:700}
+@media(max-width:700px){.submission-note .shell{display:block}.submission-note p{margin-top:.35rem}}
 .emotion-map-detail{display:flex;gap:.65rem;flex-wrap:wrap;align-items:baseline;padding:.85rem 1rem;margin-top:.8rem;border-left:3px solid #6f8bff;background:#213653;border-radius:0 6px 6px 0;font-size:.82rem;line-height:1.5}
 .emotion-map-detail strong{color:#f3f6ff}.emotion-map-detail span{color:#c5d1e8}
 .emotion-map-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-top:.8rem}
