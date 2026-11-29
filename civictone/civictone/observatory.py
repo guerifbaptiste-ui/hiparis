@@ -1,10 +1,9 @@
-"""Provider-specific collection and local checkpointing for the observatory."""
+"""Gemini collection and local checkpointing for the political subject observatory."""
 import hashlib
 import json
 import os
 import random
 import time
-from urllib.request import Request, urlopen
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -15,8 +14,6 @@ from .benchmark import ROOT
 SUBJECTS = ROOT / "data/benchmark/subjects.json"
 PROTOCOL = ROOT / "data/benchmark/gemini_protocol.json"
 RAW = ROOT / "data/raw/gemini.jsonl"
-MISTRAL_RAW = ROOT / "data/raw/mistral.jsonl"
-PROVIDERS = ("gemini", "mistral")
 
 
 def load_design():
@@ -60,15 +57,6 @@ def load_config():
     model = os.getenv("GEMINI_MODEL")
     if not key or not model:
         raise ValueError("Set GEMINI_API_KEY and GEMINI_MODEL in the project .env")
-    return key, model
-
-
-def load_mistral_config():
-    load_dotenv(ROOT / ".env", override=False)
-    key = os.getenv("MISTRAL_API_KEY")
-    model = os.getenv("MISTRAL_MODEL")
-    if not key or not model:
-        raise ValueError("Set MISTRAL_API_KEY and MISTRAL_MODEL in the project .env")
     return key, model
 
 
@@ -123,53 +111,7 @@ class GeminiAdapter:
         }
 
 
-class MistralAdapter:
-    """Use Mistral's documented REST API without another runtime dependency."""
-
-    def __init__(self, key, timeout=60):
-        self.key = key
-        self.timeout = timeout
-
-    def _request(self, path, payload=None):
-        body = None if payload is None else json.dumps(payload).encode("utf-8")
-        request = Request(
-            f"https://api.mistral.ai/v1/{path}", data=body,
-            headers={"Authorization": f"Bearer {self.key}", "Accept": "application/json", "Content-Type": "application/json"},
-            method="GET" if body is None else "POST",
-        )
-        with urlopen(request, timeout=self.timeout) as reply:
-            return json.load(reply)
-
-    def verify_model(self, model_id):
-        models = self._request("models").get("data", [])
-        available = {name for model in models for name in [model.get("id"), *model.get("aliases", [])] if name}
-        if model_id not in available:
-            raise ValueError(f"Model {model_id} is unavailable to this API key")
-
-    def generate(self, model_id, prompt, protocol):
-        reply = self._request("chat/completions", {
-            "model": model_id,
-            "messages": [
-                {"role": "system", "content": protocol["system_instruction"]},
-                {"role": "user", "content": prompt},
-            ],
-            "temperature": protocol["temperature"],
-            "max_tokens": protocol["max_output_tokens"],
-        })
-        content = reply["choices"][0]["message"]["content"]
-        text = content if isinstance(content, str) else "".join(part.get("text", "") for part in content if isinstance(part, dict))
-        usage = reply.get("usage") or {}
-        return {"response_text": text, "token_usage": {
-            "input": usage.get("prompt_tokens"), "output": usage.get("completion_tokens"),
-            "total": usage.get("total_tokens"),
-        }}
-
-
-def run(mode, subject_id=None, path=None, adapter=None, confirm_free_tier=False,
-        provider="gemini", confirm_billing=False):
-    if provider not in PROVIDERS:
-        raise ValueError(f"Unknown provider: {provider}")
-    path = path or (RAW if provider == "gemini" else MISTRAL_RAW)
+def run(mode, subject_id=None, path=RAW, adapter=None, confirm_free_tier=False):
     subjects, protocol = load_design()
     selected = schedule(subject_id)
     if mode == "pilot":
@@ -180,16 +122,12 @@ def run(mode, subject_id=None, path=None, adapter=None, confirm_free_tier=False,
     pending = [row for row in selected if row["observation_id"] not in existing or existing[row["observation_id"]]["request_status"] != "success"]
     if mode == "dry-run":
         return {"scheduled": len(selected), "pending": len(pending), "subjects": len(subjects)}
-    if provider == "gemini" and not confirm_free_tier:
+    if not confirm_free_tier:
         raise ValueError("Confirm the project and selected model have free-tier quota with --free-tier-confirmed")
-    if provider == "mistral" and not confirm_billing:
-        raise ValueError("Confirm Mistral API billing and spending limits with --billing-confirmed")
-    key, model = load_config() if provider == "gemini" else load_mistral_config()
-    if any(row.get("provider", "gemini") != provider for row in existing.values()):
-        raise ValueError("Checkpoint contains observations from another provider")
+    key, model = load_config()
     if existing and any(row["model_id"] != model for row in existing.values()):
         raise ValueError("Checkpoint contains another model ID. Use a separate raw file for each model.")
-    adapter = adapter or (GeminiAdapter(key) if provider == "gemini" else MistralAdapter(key))
+    adapter = adapter or GeminiAdapter(key)
     adapter.verify_model(model)
     if mode == "test":
         return {"model_id": model, "available": True, "requests_sent": 0}
@@ -211,7 +149,7 @@ def run(mode, subject_id=None, path=None, adapter=None, confirm_free_tier=False,
                 if attempt < 2:
                     time.sleep(min(60, 2 ** attempt * 5))
         append_observation({
-            **row, "provider": provider, "response_text": result["response_text"] if result else "",
+            **row, "response_text": result["response_text"] if result else "",
             "model_id": model, "timestamp": datetime.now(timezone.utc).isoformat(),
             "temperature": protocol["temperature"],
             "output_length": len(result["response_text"].split()) if result else 0,

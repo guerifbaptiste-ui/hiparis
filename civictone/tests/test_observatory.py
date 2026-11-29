@@ -1,5 +1,4 @@
 import json
-from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -10,16 +9,13 @@ from civictone.observatory_analysis import aggregate, export, load_emotions, sco
 
 def test_configuration_uses_project_env(monkeypatch, tmp_path):
     env = tmp_path / '.env'
-    env.write_text('GEMINI_API_KEY=fixture-secret\nGEMINI_MODEL=fixture-model\nMISTRAL_API_KEY=fixture-mistral-secret\nMISTRAL_MODEL=fixture-mistral-model\n')
+    env.write_text('GEMINI_API_KEY=fixture-secret\nGEMINI_MODEL=fixture-model\n')
     monkeypatch.setattr(observatory, 'ROOT', tmp_path)
     monkeypatch.delenv('GEMINI_API_KEY', raising=False)
     monkeypatch.delenv('GEMINI_MODEL', raising=False)
     assert observatory.load_config() == ('fixture-secret', 'fixture-model')
-    assert observatory.load_mistral_config() == ('fixture-mistral-secret', 'fixture-mistral-model')
     monkeypatch.delenv('GEMINI_API_KEY')
     monkeypatch.delenv('GEMINI_MODEL')
-    monkeypatch.delenv('MISTRAL_API_KEY')
-    monkeypatch.delenv('MISTRAL_MODEL')
 
 
 def test_schedule_and_dry_run():
@@ -115,55 +111,3 @@ def test_gemini_adapter_with_mocked_sdk():
     result = adapter.generate('test-model', 'Question?', observatory.load_design()[1])
     assert result['response_text'] == 'Actual mocked reply.'
     assert result['token_usage']['total'] == 10
-
-
-def test_mistral_adapter_and_billing_gate(monkeypatch, tmp_path):
-    requests = []
-    def fake_open(request, timeout):
-        requests.append((request, timeout))
-        if request.full_url.endswith('/models'):
-            payload = {'data': [{'id': 'mistral-small-2603', 'aliases': ['mistral-small-latest']}]}
-        else:
-            payload = {'choices': [{'message': {'content': 'A factual mocked reply.'}}],
-                       'usage': {'prompt_tokens': 4, 'completion_tokens': 5, 'total_tokens': 9}}
-        return BytesIO(json.dumps(payload).encode())
-    monkeypatch.setattr(observatory, 'urlopen', fake_open)
-    adapter = observatory.MistralAdapter('fixture-key')
-    adapter.verify_model('mistral-small-2603')
-    result = adapter.generate('mistral-small-2603', 'Question?', observatory.load_design()[1])
-    assert result['response_text'] == 'A factual mocked reply.'
-    assert result['token_usage']['total'] == 9
-    assert requests[0][0].get_method() == 'GET'
-    assert requests[1][0].get_method() == 'POST'
-    assert json.loads(requests[1][0].data)['messages'][1] == {'role': 'user', 'content': 'Question?'}
-    assert observatory.run('dry-run', provider='mistral', path=tmp_path / 'missing.jsonl')['pending'] == 72
-    with pytest.raises(ValueError, match='billing'):
-        observatory.run('test', provider='mistral', path=tmp_path / 'missing.jsonl')
-
-
-def test_mistral_export_stays_empty_without_real_replies(tmp_path):
-    result = export(raw=tmp_path / 'missing.jsonl', output=tmp_path / 'mistral.json', provider='mistral')
-    assert result['provider'] == 'mistral'
-    assert result['counts']['collected'] == 0
-    assert result['observations'] == []
-
-
-def test_mistral_mock_collection_flows_to_export(monkeypatch, tmp_path):
-    class FakeAdapter:
-        def verify_model(self, model):
-            assert model == 'mistral-small-2603'
-        def generate(self, model, prompt, protocol):
-            return {'response_text': 'calm civic reply', 'token_usage': {'total': 3}}
-    monkeypatch.setattr(observatory, 'load_mistral_config', lambda: ('fixture-key', 'mistral-small-2603'))
-    raw = tmp_path / 'mistral.jsonl'
-    outcome = observatory.run('smoke', path=raw, adapter=FakeAdapter(),
-                              provider='mistral', confirm_billing=True)
-    assert outcome['pending_after'] == 0
-    saved = next(iter(observatory.read_observations(raw).values()))
-    assert saved['provider'] == 'mistral'
-    vad = tmp_path / 'vad.txt'
-    vad.write_text('calm\t0.8\t0.2\t0.5\n')
-    result = export(raw=raw, vad_path=vad, emotion_path=tmp_path / 'missing.txt',
-                    output=tmp_path / 'public.json', provider='mistral')
-    assert result['counts'] == {'collected': 1, 'subjects': 1}
-    assert result['observations'][0]['valence'] == .8

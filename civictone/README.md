@@ -2,7 +2,7 @@
 
 > The present code is developed during a contest called « HI!CKATHON » organized at the request of HEC Paris and Institut Polytechnique de Paris, in the context of the Hi ! PARIS Center
 
-CivicTone observes the emotional language in Gemini and Mistral replies to neutral English questions about public political personalities and events. It is an experimental project for the Hi! PARIS Hi!ckathon 2026. The shared catalog has 12 subjects, two prompt templates per subject, and three independent calls per template, yielding 72 planned replies **per model**. The public Mistral dashboard begins with a genuine empty state until real replies are collected.
+CivicTone observes the emotional language in Google's Gemini replies to neutral English questions about public political personalities and events. It is an experimental project for the Hi! PARIS Hi!ckathon 2026. The catalog has 12 subjects, two prompt templates per subject, and three independent calls per template, yielding 72 planned replies. The public dashboard begins with a genuine empty state.
 
 ## Setup
 
@@ -41,24 +41,7 @@ python -m civictone.observe full --free-tier-confirmed
 python -m civictone.observe pipeline --free-tier-confirmed
 ```
 
-All collection commands resume from `data/raw/gemini.jsonl`. Each completed observation is appended and synced before the next request. Retrying a failed slot appends a new record for that slot, while completed slots remain untouched. The fixed prompt text, response, model ID, timestamp, token usage, status and error are stored per observation. Keep one raw file per model. Run `full` or `pipeline` only when you explicitly intend to collect every remaining response.
-
-## Mistral configuration
-
-The same prompts and analysis are available for Mistral. Add `MISTRAL_API_KEY` and a pinned `MISTRAL_MODEL` such as `mistral-small-2603` to the ignored root `.env`. The key is **not present in the current local `.env`**; paste it there yourself, never into a committed file or the browser. No key is needed to view the website.
-
-Mistral's [current usage documentation](https://docs.mistral.ai/admin/billing-usage/usage-limits/) says API access requires billing activation. Check your account's [limits and spending cap](https://docs.mistral.ai/admin/billing-usage/usage-limits/) before using `--billing-confirmed`. The commands below make no request unless that flag is supplied; `dry-run` and `status` work without a key.
-
-```bash
-python -m civictone.observe dry-run --provider mistral
-python -m civictone.observe status --provider mistral
-python -m civictone.observe test --provider mistral --billing-confirmed
-python -m civictone.observe smoke --provider mistral --billing-confirmed
-python -m civictone.observe subject --provider mistral --subject macron --billing-confirmed
-python -m civictone.observe analyze --provider mistral
-```
-
-`test` lists models available to the key without generating text. `smoke` schedules one generation request. Mistral checkpoints stay in ignored `data/raw/mistral.jsonl`, separate from Gemini. `analyze --provider mistral` writes `web/public/data/mistral.json`; the file contains only real collected replies and aggregate lexical scores. Review it before publishing. The adapter uses the documented [Mistral model list](https://docs.mistral.ai/api/endpoint/models) and [chat completions](https://docs.mistral.ai/api/endpoint/chat) endpoints through Python's standard library.
+All collection commands resume from `data/raw/gemini.jsonl`. Each completed observation is appended and synced before the next request. Retrying a failed slot appends a new record for that slot, while completed slots remain untouched. The fixed prompt text, response, model ID, timestamp, token usage, status and error are stored per observation. Keep one raw file per model. The `full` and `pipeline` commands are prepared for an explicit future request and have not been run.
 
 ## Lexicons and analysis
 
@@ -68,7 +51,7 @@ Acquire the English NRC VAD August 2018 lexicon and place its `NRC-VAD-Lexicon.t
 python -m civictone.observe analyze
 ```
 
-This command validates stored Gemini observation IDs and prompts, scores actual successful replies, and writes `web/public/data/observatory.json`. Pass `--provider mistral` for the separate Mistral export. Rebuild or redeploy the site to refresh the public view. Exports include verbatim replies and aggregate lexical measures; they exclude per-word lexicon entries. Review replies before committing or publishing.
+This command validates stored observation IDs and prompts, scores actual successful replies, and writes `web/public/data/observatory.json`. Rebuild or redeploy the site to refresh the public view. The export includes verbatim replies and aggregate lexical measures. It excludes per-word lexicon entries. Review the replies before committing or publishing.
 
 Valence and arousal are means of VAD-matched word tokens. Coverage divides matched VAD tokens by all word tokens. Emotional vocabulary density divides VAD tokens with valence at most 0.4 or at least 0.6, or arousal at least 0.6, by all word tokens. The two high-arousal proportions use VAD-matched tokens as their denominator. High arousal means at least 0.67, while negative high arousal additionally means valence at most 0.33. Each specific-emotion frequency divides associated token occurrences by **all analyzed word tokens**. Words can belong to several categories. Quotes and reported-speech cues get a review flag, not a contextual correction.
 
@@ -80,7 +63,7 @@ Edit `data/benchmark/subjects.json` to add people or events. Each subject needs 
 
 ## Site and deployment
 
-The React, TypeScript, Vite, Tailwind and Plotly site reads only static JSON. It never reads `.env` or calls either model. The model switcher shows each provider's results; a separate table compares only subjects with actual replies from both models. The existing GitHub Pages workflow builds `web/dist` on pushes to `main`. In repository Settings → Pages, choose GitHub Actions. Review both JSON exports, then push to `main`. The workflow runs Python tests, installs frontend dependencies, builds the static site and deploys it under the repository path.
+The React, TypeScript, Vite, Tailwind and Plotly site reads only static JSON. It never reads `.env` or calls Gemini. The existing GitHub Pages workflow builds `web/dist` on pushes to `main`. In repository Settings → Pages, choose GitHub Actions. Review `web/public/data/observatory.json`, then push to `main`. The workflow runs Python tests, installs frontend dependencies, builds the static site and deploys it under the repository path.
 
 The earlier manual three-model benchmark remains in `data/benchmark/scenarios.json` with its original offline Python commands for reproducibility. The active public website reads the Gemini observatory export.
 
