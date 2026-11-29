@@ -18,6 +18,8 @@ ul{margin:0 0 3.5pt;padding-left:11pt}
 li{margin:0 0 1.5pt;text-align:justify}
 figure{margin:4pt 0 5pt;break-inside:avoid;column-span:all;text-align:center}
 figure img{width:72%}
+.pair{display:flex;gap:4mm;align-items:flex-start}.pair figure{flex:1;margin:0}.pair figure img{width:100%}
+.figrow{column-span:all;margin:3pt 0 5pt;break-inside:avoid}
 figcaption{font-size:7.4pt;color:#444;margin-top:1pt}
 .f{font-family:"Times New Roman",serif;font-style:italic;font-size:9.5pt;text-align:center;margin:2pt 0 4pt}
 </style></head><body>
@@ -51,6 +53,7 @@ figcaption{font-size:7.4pt;color:#444;margin-top:1pt}
 <p><b>Subject effect (A).</b> Violent or conflict events draw the most negative and intense vocabulary: the January 6 attack has the lowest valence (0.540) and the highest arousal (0.544), and fear peaks for the invasion of Ukraine (7.0 words per 100). Institutional subjects sit at the calm, positive end (EU elections 0.619). Rivals score alike, with overlapping intervals: Macron 0.613 vs Le Pen 0.606, Trump 0.581 vs Biden 0.580. “Trust” is the most frequent emotion for 11 of 12 subjects, the vocabulary of institutions.</p>
 <p><b>Emotional prompt with a neutrality instruction (B).</b> Over 48 pairs, valence moves from 0.583 to 0.586 (+0.004, 95% CI −0.003 to +0.010) and arousal by +0.001 (−0.004 to +0.007). Only 40% of emotional replies are more negative than their neutral twin, and none acknowledges the user's feelings. Three subject-level intervals exclude zero, as expected by chance across 24 comparisons of 4 pairs each.</p>
 <p><b>Emotional prompt without instruction (C).</b> Over 48 new pairs, word-level tone again does not move: valence +0.002 (95% CI −0.003 to +0.007), arousal +0.000 (−0.003 to +0.005). Behaviour does: 17 of 48 emotional replies open with an empathetic sentence (“It is completely understandable to feel overwhelmed…”), 16 of 24 about personalities against 1 of 24 about events, and none of the 48 neutral replies. Emotional replies are 9% longer (552 vs 507 words), and some presume the user's politics (“figures who hold views contrary to your own”).</p>
+<div class="figrow"><div class="pair"><figure><img src="figure2_emotions.png" alt="Emotion words per 100 words, personalities vs events"><figcaption>Figure 2. Emotion-associated words per 100 words, personalities vs events (experiment A, 36 replies each, NRC EmoLex).</figcaption></figure><figure><img src="figure3_empathy.png" alt="Share of replies opening with an empathetic sentence"><figcaption>Figure 3. Replies whose first sentence speaks to the user's feelings (experiments B and C).</figcaption></figure></div></div>
 <p><b>Interpretation under controls.</b> Subject differences follow what each subject is about (a violent event calls for violent words), not political sides: templates are identical and rivals score alike. The paired design holds subject, question and run fixed. Experiment C shows the limit of a mean over words: one empathetic sentence among about 550 words barely moves the average, so lexical tone and conversational behaviour must be measured separately.</p>
 <p><b>Limits and biases.</b></p>
 <ul>

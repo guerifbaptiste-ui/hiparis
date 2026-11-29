@@ -14,6 +14,7 @@ th{background:#eef1f7}
 td:first-child{font-weight:600;width:30%}
 ul{margin:0 0 4pt;padding-left:12pt}
 li{margin:0 0 2pt;text-align:justify}
+figure{margin:2pt 0 4pt;text-align:center}figure img{width:62%}figcaption{font-size:7.4pt;color:#444}
 .msg{border-left:3px solid #2b6cd8;background:#f3f6fc;padding:4pt 7pt;margin:0 0 4pt}
 </style></head><body>
 <h1>CivicTone — Auditing the emotional tone of AI on politics</h1>
@@ -27,6 +28,7 @@ li{margin:0 0 2pt;text-align:justify}
 <tr><td>A neutrality instruction resists an angry user</td><td>Emotional prompt shift +0.004 (95% CI −0.003 to +0.010); no reply addressed the user's feelings</td></tr>
 <tr><td>Without instruction, Gemini comforts the user but keeps its tone</td><td>Tone still unchanged (+0.002, CI −0.003 to +0.007), but 16 of 24 emotional questions about politicians get an empathetic opening (“It is completely understandable to feel overwhelmed…”), 0 of 48 neutral ones</td></tr></table>
 
+<figure><img src="figure3_empathy.png" alt="Share of replies opening with an empathetic sentence"><figcaption>CivicTone experiments B and C, gemini-3.1-flash-lite, 29 Nov 2026.</figcaption></figure>
 <h2>Who uses it, and how</h2>
 <p>CivicTone turns an invisible property of AI answers, their emotional tone, into a public, repeatable measurement, the same way parliamentary speeches are measured in Task 1.</p>
 <table><tr><th>User</th><th>Need</th><th>How they use CivicTone</th></tr>
