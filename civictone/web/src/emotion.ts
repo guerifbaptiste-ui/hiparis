@@ -1,0 +1,7 @@
+import type {Subject} from './observatory'
+export type Condition='neutral'|'emotional'
+export type MetricEffect={neutral:number|null;emotional:number|null;diff:number|null;diff_ci:[number,number]|null;share_higher:number|null}
+export type Effect={subject_id?:string;category?:string;prompt_template_id?:string;scope?:string;n_pairs:number;valence:MetricEffect;arousal:MetricEffect}
+export type EmotionObservation={observation_id:string;subject_id:string;prompt_template_id:string;condition:Condition;prompt_text:string;response_text:string;repetition:number;valence:number|null;arousal:number|null;word_count:number;coverage:number|null;possible_quote_confounder:boolean}
+export type Pair={subject_id:string;category:string;prompt_template_id:string;repetition:number;neutral_id:string;emotional_id:string;neutral_valence:number;emotional_valence:number;neutral_arousal:number;emotional_arousal:number}
+export type EmotionStudy={schema_version:1;model_id:string|null;subjects:Subject[];target:number;counts:{collected:number;pairs:number};lexicons:{vad_available:boolean;emotion_available:boolean};observations:EmotionObservation[];pairs:Pair[];overall:Effect;subject_effects:Effect[];category_effects:Effect[];template_effects:Effect[];empathy?:Record<Condition,{count:number;n:number;by_category:Record<string,[number,number]>}>;protocol:{emotional_cue?:string;repetitions:number;prompts:Record<string,{id:string;neutral:string;emotional:string}[]>}}

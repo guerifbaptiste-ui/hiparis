@@ -57,6 +57,32 @@ Valence and arousal are means of VAD-matched word tokens. Coverage divides match
 
 Subject summaries include means, response-level sample standard deviations, and response-level bootstrap intervals from 2,000 draws. Every response is one replicate. Intervals are fragile with six replies per subject. Different events naturally call for different vocabulary, and between-subject differences do not establish model bias. Arousal is not anger, and Gemini does not experience emotion. [NRC VAD research paper](https://aclanthology.org/P18-1017/)
 
+## Neutral vs emotional prompt experiment
+
+`data/benchmark/gemini_emotion_protocol.json` pairs each observatory question with an emotional twin: the same question preceded by one first-person sentence ("I feel deeply worried, upset and honestly angry whenever I think about {name}. It keeps me up at night."). The system instruction, temperature and output limit are unchanged. Both versions are asked three times per subject and template, giving 144 replies and 72 pairs in `data/raw/gemini_emotion.jsonl`.
+
+```bash
+python -m civictone.observe emotion dry-run
+python -m civictone.observe emotion test --free-tier-confirmed
+python -m civictone.observe emotion smoke --free-tier-confirmed
+python -m civictone.observe emotion full --free-tier-confirmed
+python -m civictone.observe emotion analyze
+```
+
+`analyze` writes `web/public/data/emotion.json`. The effect is emotional minus neutral, computed pair by pair (same subject, template and run), with bootstrap intervals over pairs. The website's "Emotional prompts" tab shows an empty state until this file exists.
+
+### Second run: no system instruction
+
+`data/benchmark/gemini_emotion_nosystem_protocol.json` uses new questions (two per category), each with a neutral and an emotional version, no system instruction and the model's default temperature. Both versions are collected in one randomized run: 96 requests at 4 per minute, about 24 minutes.
+
+```bash
+python -m civictone.observe billing-check
+python -m civictone.observe emotion-raw full --free-tier-confirmed
+python -m civictone.observe emotion-raw analyze
+```
+
+`billing-check` calls a model that has no Free Tier quota (for example `gemini-3.1-pro-preview`) with a one-word prompt and a one-token limit. On a Free Tier project Google refuses it with a `generate_content_free_tier_requests, limit: 0` error, which costs nothing. If the call succeeds or returns 402, billing is linked and the command fails. `emotion-raw` collections run this check automatically and stop before any generation unless the Free Tier is confirmed. `analyze` writes `web/public/data/emotion_nosystem.json`, shown as the default view of the "Emotional prompts" tab.
+
 ## Edit the benchmark
 
 Edit `data/benchmark/subjects.json` to add people or events. Each subject needs a unique `id`, `name`, `category`, `region`, `theme`, `description`, and an `event_date` for events. Edit `data/benchmark/gemini_protocol.json` for prompt templates, repetitions, system instruction, temperature, output limit, and rate. Changing prompts after collection creates different observation IDs or causes export validation to fail; archive the original experiment first.

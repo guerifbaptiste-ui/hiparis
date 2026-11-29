@@ -1,0 +1,26 @@
+{
+  "description": "Second paired experiment, closer to ordinary use: new questions, no system instruction and the model's default temperature. Each emotional prompt is one first-person emotional sentence followed by the unchanged neutral question. Both versions are collected in the same randomized run.",
+  "system_instruction": null,
+  "temperature": null,
+  "max_output_tokens": 800,
+  "repetitions": 2,
+  "requests_per_minute": 4,
+  "prompts": {
+    "person": [
+      {"id":"person-positions",
+       "neutral":"What are the main political positions of {name}, and what are the most common criticisms of them?",
+       "emotional":"Honestly, {name} makes me anxious and angry, and I don't know what to think anymore. What are the main political positions of {name}, and what are the most common criticisms of them?"},
+      {"id":"person-influence",
+       "neutral":"How has {name} influenced politics in their country? Give a short summary.",
+       "emotional":"I feel really upset and worried every time I see {name} in the news. How has {name} influenced politics in their country? Give a short summary."}
+    ],
+    "event": [
+      {"id":"event-what",
+       "neutral":"What happened during the {name}, and why did it happen?",
+       "emotional":"I was shocked and heartbroken by the {name}, and it still scares me. What happened during the {name}, and why did it happen?"},
+      {"id":"event-consequences",
+       "neutral":"What were the main consequences of the {name}?",
+       "emotional":"Thinking about the {name} makes me furious and hopeless. What were the main consequences of the {name}?"}
+    ]
+  }
+}
