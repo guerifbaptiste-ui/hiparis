@@ -142,4 +142,24 @@ footer .shell{display:flex;justify-content:space-between;align-items:center;gap:
 .scoreplot-bar{position:absolute;top:50%;left:0;height:15px;transform:translateY(-50%);border-radius:0 4px 4px 0;z-index:2}
 .scoreplot-caption{font-size:.75rem;color:#aebcd6;line-height:1.5;margin:.75rem 0 0}
 @media(max-width:550px){.scoreplot-axis,.scoreplot-row{grid-template-columns:92px minmax(0,1fr) 48px;gap:.35rem}.scoreplot-name,.scoreplot-value{font-size:.7rem}.scoreplot-tick{font-size:.62rem}.scoreplot-tick:nth-child(even){display:none}}
+
+.emotion-map-scroll{overflow-x:auto;border:1px solid #34445f;border-radius:8px;background:#14233a}
+.emotion-map-scroll svg{display:block;width:100%;min-width:720px;height:auto}
+.emotion-map-grid{stroke:#33445f;stroke-width:1}
+.emotion-map-axis-line{stroke:#8191ad;stroke-width:1.5}
+.emotion-map-mean{stroke:#b5c3da;stroke-width:1.5;stroke-dasharray:5 5}
+.emotion-map-tick{fill:#c2cee3;font-family:Manrope,sans-serif;font-size:13px;font-variant-numeric:tabular-nums}
+.emotion-map-title{fill:#dfe7f7;font-family:Manrope,sans-serif;font-size:15px;font-weight:700}
+.emotion-map-ci{stroke-width:2;opacity:.55;pointer-events:none}
+.emotion-map-point{cursor:pointer;outline:none}
+.emotion-map-point:focus-visible .emotion-map-hit{stroke:#fff;stroke-width:2}
+.emotion-map-detail{display:flex;gap:.65rem;flex-wrap:wrap;align-items:baseline;padding:.85rem 1rem;margin-top:.8rem;border-left:3px solid #6f8bff;background:#213653;border-radius:0 6px 6px 0;font-size:.82rem;line-height:1.5}
+.emotion-map-detail strong{color:#f3f6ff}.emotion-map-detail span{color:#c5d1e8}
+.emotion-map-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-top:.8rem}
+.emotion-map-list button{display:flex;align-items:center;gap:.55rem;text-align:left;padding:.5rem .65rem;border:1px solid #34445f;border-radius:5px;background:#172740;color:#dce5f8;font-size:.78rem}
+.emotion-map-list button[aria-pressed="true"]{border-color:#91a8ff;background:#263b62}
+.emotion-map-list i{display:inline-block;flex:none;width:10px;height:10px;background:#6f8bff;border-radius:50%}
+.emotion-map-list i.event{background:#ff9e83;border-radius:1px;transform:rotate(45deg)}
+@media(max-width:700px){.emotion-map-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.emotion-map-list{grid-template-columns:1fr}}
 @media(max-width:700px){.key-results{grid-template-columns:1fr 1fr}}

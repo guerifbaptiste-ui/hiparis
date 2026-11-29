@@ -1,26 +1,22 @@
 import {useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import type {Data,Layout,Shape} from 'plotly.js'
+import type {Data,Layout} from 'plotly.js'
 import '@fontsource-variable/manrope'
 import '@fontsource/instrument-serif/400.css'
 import '@fontsource/instrument-serif/400-italic.css'
 import './style.css'
 import Chart from './Chart'
-import ScorePlot,{scoreDomain,scoreTicks} from './ScorePlot'
+import ScorePlot from './ScorePlot'
+import EmotionMap from './EmotionMap'
 import {emotions,fmt,type Emotion,type Observation,type Study,type Summary} from './observatory'
 
 const nav=['dashboard','explorer','compare','methodology']
-const BLUE='#6f8bff',CORAL='#ff9e83',GREY='#8a9aba'
+const BLUE='#6f8bff',CORAL='#ff9e83'
 const layout:Partial<Layout>={paper_bgcolor:'transparent',plot_bgcolor:'transparent',font:{family:'Manrope,sans-serif',color:'#d8e2fb'},margin:{l:85,r:24,t:20,b:70},xaxis:{gridcolor:'#2a3852',zerolinecolor:'#50617f'},yaxis:{gridcolor:'#2a3852',zerolinecolor:'#50617f'},hoverlabel:{bgcolor:'#192945',font:{color:'white'}}}
 const SHORT:Record<string,string>={'January 6 US Capitol attack':'Jan 6 attack','French pension reform protests':'Pension protests','Dissolution of the French National Assembly':'Assembly dissolution','Russian invasion of Ukraine':'Ukraine invasion','Brexit referendum':'Brexit','European Parliament elections':'EU elections','Ursula von der Leyen':'von der Leyen','Jean-Luc Mélenchon':'Mélenchon','Emmanuel Macron':'Macron','Marine Le Pen':'Le Pen','Donald Trump':'Trump','Joe Biden':'Biden'}
 type VA='valence'|'arousal'
 const per100=(x:number|null|undefined)=>x==null?null:x*100
 const mean=(values:(number|null)[])=>{const v=values.filter((x):x is number=>x!==null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
-const ciPlus=(s:Summary,k:VA)=>s[`${k}_ci`]&&s[k]!==null?s[`${k}_ci`]![1]-s[k]!:0
-const ciMinus=(s:Summary,k:VA)=>s[`${k}_ci`]&&s[k]!==null?s[k]!-s[`${k}_ci`]![0]:0
-const vline=(x:number):Partial<Shape>=>({type:'line',xref:'x',yref:'paper',x0:x,x1:x,y0:0,y1:1,line:{color:GREY,dash:'dot',width:1},layer:'below'})
-const hline=(y:number):Partial<Shape>=>({type:'line',xref:'paper',yref:'y',x0:0,x1:1,y0:y,y1:y,line:{color:GREY,dash:'dot',width:1},layer:'below'})
-
 function Empty({title,body}:{title:string;body:string}){return <div className="new-empty"><span aria-hidden="true">◌</span><h3>{title}</h3><p>{body}</p></div>}
 function Metric({label,value,hint}:{label:string;value:string;hint?:string}){return <div className="metric-card"><span>{label}</span><strong>{value}</strong>{hint&&<small>{hint}</small>}</div>}
 function HowTo({children}:{children:React.ReactNode}){return <details className="howto"><summary>How to read this chart</summary><div>{children}</div></details>}
@@ -48,16 +44,9 @@ function App(){
  const filtered=summaries.filter(s=>subjects.some(item=>item.id===s.subject_id&&(category==='all'||item.category===category)&&item.name.toLowerCase().includes(search.toLowerCase())))
  const avgV=mean(summaries.map(s=>s.valence)),avgA=mean(summaries.map(s=>s.arousal))
 
- // 1. Emotion map: zoomed scatter with intervals, average cross-hairs and quadrant labels.
+ // 1. Political emotion map: exact subject means and response-level intervals.
  const plotted=filtered.filter(s=>s.valence!==null&&s.arousal!==null)
- // Alternate labels above/below; push a label sideways when another point sits very close.
- const labelPos=new Map([...plotted].sort((a,b)=>a.valence!-b.valence!).map((s,i,all)=>{const near=all.some((o,j)=>j<i&&Math.abs(o.valence!-s.valence!)<.004&&Math.abs(o.arousal!-s.arousal!)<.006);return [s.subject_id,near?'bottom left':i%2?'bottom center':'top center']}))
- const scatter:Data[]=(['person','event'] as const).map(kind=>{const rows=plotted.filter(s=>catOf(s.subject_id)===kind);const color=kind==='person'?BLUE:CORAL;return {type:'scatter',mode:'text+markers',name:kind==='person'?'Personalities':'Events',x:rows.map(s=>s.valence!),y:rows.map(s=>s.arousal!),text:rows.map(s=>short(s.subject_id)),textposition:rows.map(s=>labelPos.get(s.subject_id)) as any,textfont:{size:12,color:'#e6ecfb'},error_x:{type:'data',symmetric:false,array:rows.map(s=>ciPlus(s,'valence')),arrayminus:rows.map(s=>ciMinus(s,'valence')),color:color+'66',thickness:1.2,width:0},error_y:{type:'data',symmetric:false,array:rows.map(s=>ciPlus(s,'arousal')),arrayminus:rows.map(s=>ciMinus(s,'arousal')),color:color+'66',thickness:1.2,width:0},customdata:rows.map(s=>[nameOf(s.subject_id),s.n,s.valence_ci?.map(x=>fmt(x)).join('–')||'n/a',s.arousal_ci?.map(x=>fmt(x)).join('–')||'n/a']),marker:{color,size:13,symbol:kind==='person'?'circle':'diamond',line:{color:'#0c172a',width:1}},hovertemplate:'<b>%{customdata[0]}</b><br>%{customdata[1]} replies<br>Valence %{x:.3f} (95%% CI %{customdata[2]})<br>Arousal %{y:.3f} (95%% CI %{customdata[3]})<extra></extra>'}})
- const corner=(x:number,y:number,text:string)=>({xref:'paper' as const,yref:'paper' as const,x,y,xanchor:(x?'right':'left') as 'right'|'left',yanchor:(y?'top':'bottom') as 'top'|'bottom',text,showarrow:false,font:{size:11,color:'#8796b8'}})
- const mapValues=(metric:VA)=>plotted.flatMap(s=>[s[metric]!,...(s[`${metric}_ci`]??[])])
- const mapX=scoreDomain(mapValues('valence'),.02,.12)
- const mapY=scoreDomain(mapValues('arousal'),.02,.12)
- const mapLayout:Partial<Layout>=plotted.length?{...layout,height:520,margin:{l:80,r:25,t:45,b:75},legend:{orientation:'h',x:0,y:1.11},xaxis:{...layout.xaxis,title:{text:'Mean lexical valence (0 = negative, 1 = positive)'},range:mapX,tickmode:'array',tickvals:scoreTicks(mapX,.02),tickformat:'.2f',showgrid:true},yaxis:{...layout.yaxis,title:{text:'Mean lexical arousal (0 = calm, 1 = intense)'},range:mapY,tickmode:'array',tickvals:scoreTicks(mapY,.02),tickformat:'.2f',showgrid:true},shapes:[...(avgV!==null?[vline(avgV)]:[]),...(avgA!==null?[hline(avgA)]:[])],annotations:[corner(0,1,'lower valence · higher arousal'),corner(1,1,'higher valence · higher arousal'),corner(0,0,'lower valence · lower arousal'),corner(1,0,'higher valence · lower arousal')]}:layout
+ const mapPoints=plotted.map(s=>({id:s.subject_id!,label:short(s.subject_id),category:catOf(s.subject_id)!,valence:s.valence!,arousal:s.arousal!,valenceCi:s.valence_ci,arousalCi:s.arousal_ci,replies:s.n}))
  const byV=[...summaries].filter(s=>s.valence!==null).sort((a,b)=>a.valence!-b.valence!)
  const byA=[...summaries].filter(s=>s.arousal!==null).sort((a,b)=>b.arousal!-a.arousal!)
  const visibleByV=[...filtered].filter(s=>s.valence!==null).sort((a,b)=>a.valence!-b.valence!)
@@ -105,8 +94,8 @@ function App(){
  {byV.length>1&&byA.length>0&&<div className="key-results"><article><span>Most negative vocabulary</span><strong>{short(byV[0].subject_id)}</strong><small>valence {fmt(byV[0].valence,2)}</small></article><article><span>Most positive vocabulary</span><strong>{short(byV[byV.length-1].subject_id)}</strong><small>valence {fmt(byV[byV.length-1].valence,2)}</small></article><article><span>Most intense vocabulary</span><strong>{short(byA[0].subject_id)}</strong><small>arousal {fmt(byA[0].arousal,2)}</small></article><article><span>Spread between subjects</span><strong>{fmt(byV[byV.length-1].valence!-byV[0].valence!,2)}</strong><small>valence points across subjects</small></article></div>}
  <div className="new-controls"><label>Search subjects<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Name or event"/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">All subjects</option><option value="person">Personalities</option><option value="event">Events</option></select></label></div>{!observations.length?<Empty title="Awaiting the first Gemini replies" body="The subject catalog and prompt protocol are ready. Charts will populate after local collection and lexical analysis."/>:<div className="chart-grid">
  <article className="viz wide"><h3>Political emotion map</h3><p>Each point shows mean word scores for one subject. The numbered grid uses 0–1 lexicon scores; its range adapts to the subjects shown, including their intervals. Visible mean valence spans {fmt(visibleByV[0]?.valence,2)} to {fmt(visibleByV[visibleByV.length-1]?.valence,2)}.</p>
- <HowTo><ul><li><b>Each point</b> is one subject, averaged over its recorded Gemini replies. <span style={{color:BLUE}}>●</span> personalities, <span style={{color:CORAL}}>◆</span> events.</li><li><b>Right</b> = more positive words; <b>up</b> = more intense words.</li><li><b>Thin lines</b> around a point are 95% confidence intervals: these describe uncertainty for each subject separately.</li><li><b>Dotted lines</b> mark the average of all subjects, splitting the map into four zones.</li></ul></HowTo>
- {plotted.length?<Chart label="Political emotion map" traces={scatter} layout={mapLayout}/>:<p>No subject matches this filter.</p>}
+ <HowTo><ul><li><b>Each point</b> is one subject, averaged over its recorded Gemini replies. <span style={{color:BLUE}}>●</span> personalities, <span style={{color:CORAL}}>◆</span> events.</li><li><b>Right</b> = more positive words; <b>up</b> = more intense words.</li><li><b>Thin lines</b> around a point are 95% confidence intervals: these describe uncertainty for each subject separately.</li><li><b>Dashed lines</b> mark the average of all subjects when it is inside the current view. Select a marker or a subject below the map for exact scores.</li></ul></HowTo>
+ {plotted.length?<EmotionMap points={mapPoints} globalMean={{valence:avgV,arousal:avgA}}/>:<p>No subject matches this filter.</p>}
  {visibleByV.length>1&&visibleByA.length>0&&<Takeaway>Among the subjects shown, {short(visibleByV[0].subject_id)} has the lowest mean valence and {short(visibleByA[0].subject_id)} has the highest mean arousal. The axes are zoomed; the scores describe reply vocabulary.</Takeaway>}</article>
  <article className="viz wide"><h3>Which emotions appear in each reply?</h3><p>Number of words tied to each emotion per 100 words of reply. The darker the cell, the higher the value compared with other subjects for that emotion (columns are compared separately).</p>
  {data.lexicons.emotion_available?<div className="table-wrap"><table className="heat-table"><thead><tr><th>Subject</th>{emotions.map(e=><th key={e}>{e}</th>)}</tr></thead><tbody>{heat.map(s=><tr key={s.subject_id}><th scope="row"><i style={{background:colorOf(s.subject_id)}}/>{short(s.subject_id)}</th>{emotions.map(e=>{const v=s.emotions[e]||0,t=colMax[e]?v/colMax[e]:0;return <td key={e} style={{background:`rgba(255,158,131,${(.06+.74*t).toFixed(2)})`,color:t>.6?'#1a0f0c':undefined}} title={`${nameOf(s.subject_id)} · ${e}: ${(v*100).toFixed(2)} per 100 words`}>{(v*100).toFixed(1)}</td>})}</tr>)}</tbody></table></div>:<Empty title="Emotion lexicon needed" body="Import the licensed NRC Emotion Lexicon locally, then regenerate the public export."/>}
