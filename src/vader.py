@@ -14,5 +14,5 @@ def vader_features(x):
     analyzer = SentimentIntensityAnalyzer()
     english = x["source"].isin(ENGLISH)
     compound = x.loc[english, "clean_text"].map(lambda text: analyzer.polarity_scores(text)["compound"])
-    compound = compound.reindex(x.index)  # -1 very negative ... +1 very positive; NaN for French speeches
+    compound = compound.astype(float).reindex(x.index)  # -1 very negative ... +1 very positive; NaN if not English
     return pd.DataFrame({"vader_compound": compound, "vader_abs_compound": compound.abs()})  # abs: strength

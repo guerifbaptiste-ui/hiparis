@@ -1,0 +1,5 @@
+file,valence_center,valence_spread,valence_ccc,arousal_center,arousal_spread,arousal_ccc
+submissions/p4_fit1160_all_x1.5.csv,0.564,0.1109,0.39,0.4593,0.0848,0.48
+submissions/calibration/cal2_spread_x3.csv,0.564,0.3327,0.24,0.4593,0.2544,0.33
+submissions/calibration/cal3_center+0.15_x2.csv,0.714,0.2218,0.18,0.6093,0.1696,0.37
+submissions/calibration/cal4_center-0.15_x2.csv,0.414,0.2218,0.32,0.3093,0.1696,0.21
