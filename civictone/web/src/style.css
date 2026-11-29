@@ -142,4 +142,16 @@ footer .shell{display:flex;justify-content:space-between;align-items:center;gap:
 .scoreplot-bar{position:absolute;top:50%;left:0;height:15px;transform:translateY(-50%);border-radius:0 4px 4px 0;z-index:2}
 .scoreplot-caption{font-size:.75rem;color:#aebcd6;line-height:1.5;margin:.75rem 0 0}
 @media(max-width:550px){.scoreplot-axis,.scoreplot-row{grid-template-columns:92px minmax(0,1fr) 48px;gap:.35rem}.scoreplot-name,.scoreplot-value{font-size:.7rem}.scoreplot-tick{font-size:.62rem}.scoreplot-tick:nth-child(even){display:none}}
+
+.provider-strip{background:#101f36;border-bottom:1px solid #34445f}
+.provider-strip>.shell{display:flex;align-items:center;gap:1.5rem;padding:1rem 0}
+.provider-strip>.shell>span{color:#aebcd6;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+.provider-tabs{display:flex;gap:.6rem;flex-wrap:wrap}
+.provider-tabs button{display:grid;gap:.15rem;min-width:150px;text-align:left;padding:.65rem .9rem;border:1px solid #445878;border-radius:7px;background:#182840;color:#dce5f8;font-weight:800}
+.provider-tabs button[aria-pressed="true"]{border-color:#7c94ff;background:#263b69;color:white;box-shadow:inset 0 0 0 1px #7c94ff}
+.provider-tabs small{color:#b6c3dc;font-size:.72rem;font-weight:500}
+.model-table{width:100%;border-collapse:collapse;background:#182840;border:1px solid #34445f;font-size:.82rem}
+.model-table th,.model-table td{padding:.75rem;text-align:right;border-bottom:1px solid #34445f;white-space:nowrap;font-variant-numeric:tabular-nums}
+.model-table th:first-child{text-align:left}.model-table thead th{color:#b6c3dc;font-size:.72rem}
+@media(max-width:550px){.provider-strip>.shell{display:block}.provider-tabs{margin-top:.7rem}.provider-tabs button{min-width:0;flex:1}}
 @media(max-width:700px){.key-results{grid-template-columns:1fr 1fr}}

@@ -8,13 +8,14 @@ import numpy as np
 
 from .analysis import write_json
 from .benchmark import ROOT
-from .observatory import RAW, load_design, read_observations, schedule
+from .observatory import MISTRAL_RAW, RAW, PROVIDERS, load_design, read_observations, schedule
 from .scoring import load_lexicon, tokenize
 
 EMOTIONS = ("anger", "fear", "joy", "sadness", "trust", "disgust", "surprise", "anticipation")
 VAD_PATH = ROOT / "data/lexicon/NRC-VAD-Lexicon.txt"
 EMOTION_PATH = ROOT / "data/lexicon/NRC-Emotion-Lexicon-Wordlevel-v0.92.txt"
 OUTPUT = ROOT / "web/public/data/observatory.json"
+MISTRAL_OUTPUT = ROOT / "web/public/data/mistral.json"
 
 
 def load_emotions(path):
@@ -76,11 +77,17 @@ def aggregate(rows, key, seed=2026):
     return output
 
 
-def export(raw=RAW, vad_path=VAD_PATH, emotion_path=EMOTION_PATH, output=OUTPUT):
+def export(raw=None, vad_path=VAD_PATH, emotion_path=EMOTION_PATH, output=None, *, provider="gemini"):
+    if provider not in PROVIDERS:
+        raise ValueError(f"Unknown provider: {provider}")
+    raw = raw or (RAW if provider == "gemini" else MISTRAL_RAW)
+    output = output or (OUTPUT if provider == "gemini" else MISTRAL_OUTPUT)
     subjects, protocol = load_design()
     observations = read_observations(raw)
     scheduled = {row["observation_id"]: row for row in schedule()}
     for key, row in observations.items():
+        if row.get("provider", "gemini") != provider:
+            raise ValueError(f"Observation {key} belongs to another provider")
         if key not in scheduled or any(row.get(field) != scheduled[key][field] for field in ("subject_id", "prompt_template_id", "prompt_text", "repetition")):
             raise ValueError(f"Unexpected or changed observation {key}")
     models = {row["model_id"] for row in observations.values()}
@@ -93,7 +100,7 @@ def export(raw=RAW, vad_path=VAD_PATH, emotion_path=EMOTION_PATH, output=OUTPUT)
         if row["request_status"] == "success" and row["response_text"].strip():
             scored.append({**row, **score_observation(row["response_text"], vad, emotions)})
     result = {
-        "schema_version": 2, "model_id": next(iter(models), None), "subjects": subjects,
+        "schema_version": 2, "provider": provider, "model_id": next(iter(models), None), "subjects": subjects,
         "protocol": protocol, "target": len(scheduled), "observations": scored,
         "counts": {"collected": len(scored), "subjects": len({r["subject_id"] for r in scored})},
         "lexicons": {"vad_available": bool(vad), "emotion_available": emotions is not None},
