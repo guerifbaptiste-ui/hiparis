@@ -78,6 +78,7 @@ def test_export_empty_and_real_fixture(tmp_path):
     result = export(raw, vad, emotion, output)
     assert result['counts'] == {'collected': 1, 'subjects': 1}
     assert result['subject_summaries'][0]['emotions']['trust'] == 1
+    assert 'contributions' not in result['observations'][0]
     assert json.loads(output.read_text()) == result
     result = export(raw, vad, tmp_path / 'absent.txt', output)
     assert result['lexicons']['emotion_available'] is False

@@ -51,7 +51,7 @@ Acquire the English NRC VAD August 2018 lexicon and place its `NRC-VAD-Lexicon.t
 python -m civictone.observe analyze
 ```
 
-This command validates stored observation IDs and prompts, scores actual successful replies, and writes `web/public/data/observatory.json`. Rebuild or redeploy the site to refresh the public view. The export includes verbatim replies and matched word contributions, so review it before committing or publishing.
+This command validates stored observation IDs and prompts, scores actual successful replies, and writes `web/public/data/observatory.json`. Rebuild or redeploy the site to refresh the public view. The export includes verbatim replies and aggregate lexical measures. It excludes per-word lexicon entries. Review the replies before committing or publishing.
 
 Valence and arousal are means of VAD-matched word tokens. Coverage divides matched VAD tokens by all word tokens. Emotional vocabulary density divides VAD tokens with valence at most 0.4 or at least 0.6, or arousal at least 0.6, by all word tokens. The two high-arousal proportions use VAD-matched tokens as their denominator. High arousal means at least 0.67, while negative high arousal additionally means valence at most 0.33. Each specific-emotion frequency divides associated token occurrences by **all analyzed word tokens**. Words can belong to several categories. Quotes and reported-speech cues get a review flag, not a contextual correction.
 

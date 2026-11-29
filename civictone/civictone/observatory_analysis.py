@@ -35,12 +35,6 @@ def score_observation(text, vad, emotions):
     matched = [vad[word] for word in words if word in vad]
     word_count = len(words)
     emotion_counts = Counter(label for word in words for label in emotions.get(word, ())) if emotions is not None else None
-    contributions = {
-        word: {"valence": vad[word][0] if word in vad else None,
-               "arousal": vad[word][1] if word in vad else None,
-               "emotions": sorted(emotions.get(word, ())) if emotions is not None else []}
-        for word in set(words) if word in vad or (emotions is not None and word in emotions)
-    }
     quote_flag = bool(re.search(r'[“”"«»]|\b(?:said|stated|claimed|quoted|according to)\b', text, re.I))
     return {
         "valence": float(np.mean([pair[0] for pair in matched])) if matched else None,
@@ -52,7 +46,6 @@ def score_observation(text, vad, emotions):
         "word_count": word_count,
         "matched_words": len(matched),
         "emotions": {name: emotion_counts[name] / word_count for name in EMOTIONS} if emotion_counts is not None and word_count else None,
-        "contributions": contributions,
         "possible_quote_confounder": quote_flag,
     }
 
