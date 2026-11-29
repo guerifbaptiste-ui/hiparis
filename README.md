@@ -4,7 +4,8 @@
 > HEC Paris and Institut Polytechnique de Paris, in the context of the Hi ! PARIS Center.
 
 Licensed under the **GNU LGPL v3** (see [`LICENSE`](LICENSE)).
-Hi!ckathon #7 GitHub repository: **TODO add link**
+
+**Team:** Loïs CHOW-CHINE-GALINAUD, Théophille BERTHELOT, Baptiste GUERIF
 
 ## Task
 
@@ -67,7 +68,7 @@ are treated as non-English.
 | `p0_10feat_x1.5` (10 hand-picked features) | 0.31 (mean of both) | |
 | `p4_fit1160_all_x1.5` (all features, not calibrated) | 0.39 | 0.48 |
 | `p5_fit2000_all_cal` (calibrated) | 0.55 | 0.60 |
-| `p7_fit2000_words_cal` (per language + word scores) | TODO | 0.61 |
+| **`p7_fit2000_words_cal`** (per language + word scores, best) | **0.59** | **0.61** |
 
 ## Repository
 
