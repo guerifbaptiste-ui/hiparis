@@ -1,7 +1,6 @@
 import json
 from io import BytesIO
 from pathlib import Path
-from urllib.error import HTTPError
 
 import pytest
 
@@ -168,22 +167,3 @@ def test_mistral_mock_collection_flows_to_export(monkeypatch, tmp_path):
                     output=tmp_path / 'public.json', provider='mistral')
     assert result['counts'] == {'collected': 1, 'subjects': 1}
     assert result['observations'][0]['valence'] == .8
-
-
-def test_mistral_payment_error_is_not_retried(monkeypatch, tmp_path):
-    class PaymentBlocked:
-        calls = 0
-        def verify_model(self, model):
-            pass
-        def generate(self, model, prompt, protocol):
-            self.calls += 1
-            raise HTTPError('https://api.mistral.ai/v1/chat/completions', 402,
-                            'Payment Required', None, None)
-    adapter = PaymentBlocked()
-    monkeypatch.setattr(observatory, 'load_mistral_config', lambda: ('fixture-key', 'mistral-small-2603'))
-    raw = tmp_path / 'mistral.jsonl'
-    result = observatory.run('smoke', path=raw, adapter=adapter,
-                             provider='mistral', confirm_billing=True)
-    assert adapter.calls == 1
-    assert result['pending_after'] == 1
-    assert next(iter(observatory.read_observations(raw).values()))['error_message'].endswith('402: Payment Required')

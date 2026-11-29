@@ -4,7 +4,6 @@ import json
 import os
 import random
 import time
-from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from datetime import datetime, timezone
 from pathlib import Path
@@ -209,8 +208,6 @@ def run(mode, subject_id=None, path=None, adapter=None, confirm_free_tier=False,
                 break
             except Exception as exc:
                 error = f"{type(exc).__name__}: {str(exc).replace(key, "[redacted]")[:200]}"
-                if isinstance(exc, HTTPError) and exc.code in (400, 401, 402, 403, 404, 422):
-                    break
                 if attempt < 2:
                     time.sleep(min(60, 2 ** attempt * 5))
         append_observation({

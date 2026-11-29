@@ -60,8 +60,6 @@ python -m civictone.observe analyze --provider mistral
 
 `test` lists models available to the key without generating text. `smoke` schedules one generation request. Mistral checkpoints stay in ignored `data/raw/mistral.jsonl`, separate from Gemini. `analyze --provider mistral` writes `web/public/data/mistral.json`; the file contains only real collected replies and aggregate lexical scores. Review it before publishing. The adapter uses the documented [Mistral model list](https://docs.mistral.ai/api/endpoint/models) and [chat completions](https://docs.mistral.ai/api/endpoint/chat) endpoints through Python's standard library.
 
-If generation returns HTTP 402, the request is blocked by an organization billing condition and no reply is collected. Check [Mistral's error guide](https://docs.mistral.ai/resources/error-glossary) and Admin Panel → Subscriptions → Billing for the exact cause. The collector stops immediately on 402 instead of retrying it.
-
 ## Lexicons and analysis
 
 Acquire the English NRC VAD August 2018 lexicon and place its `NRC-VAD-Lexicon.txt` in `data/lexicon/`. Acquire the NRC Emotion Lexicon word-level TSV and place it at `data/lexicon/NRC-Emotion-Lexicon-Wordlevel-v0.92.txt`. Obtain both from the author's [lexicon page](https://saifmohammad.com/WebPages/lexicons.html), subject to its terms. The lexicon files are ignored. The VAD parser accepts the official headerless four-column TSV. The emotion parser reads `word`, `emotion`, and `association` columns. If either file is absent, its corresponding scores stay null and the dashboard says it is pending.
