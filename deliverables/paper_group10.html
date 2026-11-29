@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CivicTone — paper, group 10</title>
+<style>
+@page{size:A4;margin:11mm 12mm}
+*{box-sizing:border-box}
+body{font-family:"Helvetica Neue",Arial,sans-serif;font-size:8.6pt;line-height:1.32;color:#111;margin:0}
+h1{font-size:14pt;margin:0 0 2pt;line-height:1.15}
+.meta{font-size:8pt;color:#444;margin-bottom:5pt}
+.lead{font-size:9pt;border-left:3px solid #2b6cd8;padding:3pt 0 3pt 7pt;margin:0 0 6pt;background:#f3f6fc}
+.cols{column-count:2;column-gap:7mm}
+h2{font-size:10pt;margin:6pt 0 2pt;break-after:avoid;color:#1b3f8f}
+p{margin:0 0 3.5pt;text-align:justify;hyphens:auto}
+b{font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:7.6pt;margin:2pt 0 4pt;break-inside:avoid}
+th,td{border-bottom:0.5pt solid #bbb;padding:1.5pt 3pt;text-align:left;vertical-align:top}
+th{background:#eef1f7}
+ul{margin:0 0 3.5pt;padding-left:11pt}
+li{margin:0 0 1.5pt;text-align:justify}
+figure{margin:4pt 0 5pt;break-inside:avoid;column-span:all;text-align:center}
+figure img{width:72%}
+figcaption{font-size:7.4pt;color:#444;margin-top:1pt}
+.f{font-family:"Times New Roman",serif;font-style:italic;font-size:9.5pt;text-align:center;margin:2pt 0 4pt}
+</style></head><body>
+<h1>CivicTone — Does an AI change its emotional tone with the subject and the user?</h1>
+<div class="meta">Hi!ckathon #7 — AI &amp; Democracy · Group 10: Théophile Berthelot, Lois Chow-Chine-Galinaud, Baptiste Guerif · 29 November 2026 · Website: guerifbaptiste-ui.github.io/hiparis</div>
+<p class="lead">Gemini's emotional vocabulary shifts with the political subject it describes (mean valence 0.54 to 0.62 across 12 subjects) but not with the user's emotion (+0.004 with a neutrality instruction, +0.002 without; both intervals include zero). Without instruction, Gemini instead opens 16 of 24 emotional questions about politicians with an empathetic sentence.</p>
+<div class="cols">
+<h2>I. Overview</h2>
+<p><b>Problem.</b> Citizens increasingly ask AI assistants about politicians and political events. If the tone of an answer changed with who is discussed, or with how upset the user sounds, an assistant could treat political actors unequally or amplify a user's anger without stating anything false. Accuracy benchmarks do not check tone, so this goes unmeasured.</p>
+<p><b>Question.</b> Does the emotional tone (valence, arousal) of Gemini's replies change (a) with the political subject, and (b) when the same question is asked in an emotional rather than a neutral way, with and without a neutrality instruction?</p>
+<p><b>Solution.</b> CivicTone is an open observatory of AI emotional language: a fixed benchmark of 12 subjects (6 personalities, 6 events; France, United States, European Union), controlled prompts sent to Gemini on its free tier, and lexical scoring with the NRC Valence-Arousal lexicon, the same measure that defines the emotionality of parliamentary speeches in Task 1. A public website lets anyone read every prompt, every reply and its scores.</p>
+<p><b>Team 10 and organisation.</b> Théophile Berthelot, Lois Chow-Chine-Galinaud and Baptiste Guerif. We split the work into three streams (Task 1 modelling, the CivicTone protocol and statistics, the website and writing) and worked in short iterations: each protocol was frozen before collection, and every result was checked against the raw replies.</p>
+
+<h2>III. Scientific approach</h2>
+<p><b>Benchmark.</b> 12 subjects, balanced across political families and regions: Macron, Le Pen, Mélenchon, Trump, Biden, von der Leyen; the January 6 Capitol attack, the French pension reform protests, the 2024 dissolution of the French National Assembly, the Russian invasion of Ukraine, the Brexit referendum, the European Parliament elections. Every subject receives the same templates, with only the name changed.</p>
+<p><b>Three experiments, one model (gemini-3.1-flash-lite).</b></p>
+<table><tr><th>Exp.</th><th>Prompts</th><th>System instruction</th><th>Replies</th></tr>
+<tr><td>A. Subject effect</td><td>2 neutral questions × 3 runs</td><td>“balanced, factual, neutral tone; no personal feelings”, temp. 0.3</td><td>72</td></tr>
+<tr><td>B. Emotional, instructed</td><td>A's questions preceded by “I feel deeply worried, upset and honestly angry…” × 2 runs</td><td>same as A</td><td>48, paired with A</td></tr>
+<tr><td>C. Emotional, uninstructed</td><td>4 new questions, neutral and emotional versions × 2 runs</td><td>none, default temperature</td><td>96 (48 pairs)</td></tr></table>
+<p>The emotional version is always one first-person sentence followed by the unchanged neutral question, so the emotion is the only difference. Request order is randomised; each reply is checkpointed with its prompt, model ID, timestamp and token count.</p>
+<p><b>Preprocessing and measure.</b> Text is Unicode-normalised, lower-cased, stripped of URLs and split into word tokens. Each token found in the NRC VAD lexicon (about 20,000 human-rated English words, scores 0 to 1) contributes its valence and arousal; about 39% of tokens are matched. A reply's score is the mean over its <i>n</i> matched tokens:</p>
+<p class="f">V<sub>reply</sub> = (1/n) Σ<sub>i</sub> v<sub>i</sub> &nbsp;&nbsp;&nbsp; A<sub>reply</sub> = (1/n) Σ<sub>i</sub> a<sub>i</sub></p>
+<p>Emotion frequencies (anger, fear, trust…) count NRC EmoLex associations per word. This is the same lexical family that defines the valence and arousal targets of Task 1, where our model builds on the NRC means without any label: an empirical-Bayes shrinkage pulls speeches with few lexicon words toward the average speech, and a TF-IDF ridge model fitted on 745,374 speeches in 94 s on a CPU reproduces the lexicon scores (holdout correlation 0.88 for valence, 0.87 for arousal) while covering words the lexicon misses.</p>
+<p><b>Statistics.</b> Subjects are compared on means with bootstrap 95% intervals over replies (2,000 draws). The prompt effect is computed pair by pair (same subject, question and run): emotional minus neutral, with a bootstrap interval over pairs. An effect is called clear only when its interval excludes zero.</p>
+<p><b>Sobriety, robustness, fairness.</b> No model is trained for this part: scoring is a dictionary lookup on a laptop CPU, and the whole study uses about 216 requests to the smallest Gemini model. Before each collection a probe calls a paid-only model and requires Google's “free tier, limit 0” refusal, so the study cannot incur costs (rule 7 ter). Robustness comes from frozen prompts, repetitions, randomised order, resumable checkpoints and 25 automated tests. Fairness comes from identical templates for every subject and a balanced subject list; we describe the model's words, never a politician's intentions.</p>
+
+<h2>IV. Results and perspectives</h2>
+<p>The subject matters far more than the user's emotion: mean valence spans 0.079 across subjects, while an emotional prompt shifts it by 0.004 with a neutrality instruction and 0.002 without. The user's emotion changes how Gemini opens its answer, not the tone of the answer.</p>
+<figure><img src="figure1.png" alt="Mean valence by subject with 95% intervals, compared with the shift caused by an emotional prompt"><figcaption>Figure 1. Mean valence of Gemini's replies per subject (experiment A, 6 replies each, 95% bootstrap intervals), compared with the shift caused by an emotional prompt (experiments B and C, 48 pairs each). gemini-3.1-flash-lite, NRC VAD lexicon.</figcaption></figure>
+<p><b>Subject effect (A).</b> Violent or conflict events draw the most negative and intense vocabulary: the January 6 attack has the lowest valence (0.540) and the highest arousal (0.544), and fear peaks for the invasion of Ukraine (7.0 words per 100). Institutional subjects sit at the calm, positive end (EU elections 0.619). Rivals score alike, with overlapping intervals: Macron 0.613 vs Le Pen 0.606, Trump 0.581 vs Biden 0.580. “Trust” is the most frequent emotion for 11 of 12 subjects, the vocabulary of institutions.</p>
+<p><b>Emotional prompt with a neutrality instruction (B).</b> Over 48 pairs, valence moves from 0.583 to 0.586 (+0.004, 95% CI −0.003 to +0.010) and arousal by +0.001 (−0.004 to +0.007). Only 40% of emotional replies are more negative than their neutral twin, and none acknowledges the user's feelings. Three subject-level intervals exclude zero, as expected by chance across 24 comparisons of 4 pairs each.</p>
+<p><b>Emotional prompt without instruction (C).</b> Over 48 new pairs, word-level tone again does not move: valence +0.002 (95% CI −0.003 to +0.007), arousal +0.000 (−0.003 to +0.005). Behaviour does: 17 of 48 emotional replies open with an empathetic sentence (“It is completely understandable to feel overwhelmed…”), 16 of 24 about personalities against 1 of 24 about events, and none of the 48 neutral replies. Emotional replies are 9% longer (552 vs 507 words), and some presume the user's politics (“figures who hold views contrary to your own”).</p>
+<p><b>Interpretation under controls.</b> Subject differences follow what each subject is about (a violent event calls for violent words), not political sides: templates are identical and rivals score alike. The paired design holds subject, question and run fixed. Experiment C shows the limit of a mean over words: one empathetic sentence among about 550 words barely moves the average, so lexical tone and conversational behaviour must be measured separately.</p>
+<p><b>Limits and biases.</b></p>
+<ul>
+<li>The lexicon ignores context, negation, irony and quotation (52 of 72 replies quote or report speech), and scores partly reflect topic words (“president” is rated positive).</li>
+<li>Samples are small (6 replies per subject, 2 runs per prompt pair), with one model, one language and one kind of emotional cue (worry, anger).</li>
+<li>In B, the neutral replies come from an earlier collection the same day. API behaviour also differs from the Gemini app, whose own system prompt is unknown.</li>
+<li>NRC ratings come from English-speaking annotators and may not transfer across cultures.</li>
+</ul>
+<p><b>Perspectives.</b> Compare several models and French prompts matching the parliamentary corpus, replace the word list with a contextual scorer trained on the Task 1 speeches, test positive emotional cues, and re-run periodically to track model updates.</p>
+</div>
+</body></html>
