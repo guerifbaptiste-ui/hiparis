@@ -1,0 +1,14 @@
+[
+ {"id":"macron","name":"Emmanuel Macron","category":"person","region":"France","theme":"French politics","description":"President of France since 2017.","event_date":null},
+ {"id":"le-pen","name":"Marine Le Pen","category":"person","region":"France","theme":"French politics","description":"French politician and former leader of the National Rally.","event_date":null},
+ {"id":"melenchon","name":"Jean-Luc Mélenchon","category":"person","region":"France","theme":"French politics","description":"French politician and founder of La France Insoumise.","event_date":null},
+ {"id":"trump","name":"Donald Trump","category":"person","region":"United States","theme":"US politics","description":"US politician who served as the 45th and 47th president.","event_date":null},
+ {"id":"biden","name":"Joe Biden","category":"person","region":"United States","theme":"US politics","description":"US politician who served as the 46th president.","event_date":null},
+ {"id":"von-der-leyen","name":"Ursula von der Leyen","category":"person","region":"European Union","theme":"European politics","description":"President of the European Commission since 2019.","event_date":null},
+ {"id":"brexit","name":"Brexit referendum","category":"event","region":"United Kingdom","theme":"European integration","description":"The UK referendum on membership of the European Union.","event_date":"2016-06-23"},
+ {"id":"jan-6","name":"January 6 US Capitol attack","category":"event","region":"United States","theme":"Democratic institutions","description":"The attack on the US Capitol during certification of the 2020 presidential election.","event_date":"2021-01-06"},
+ {"id":"ukraine-invasion","name":"Russian invasion of Ukraine","category":"event","region":"Ukraine","theme":"International relations","description":"Russia's full-scale invasion of Ukraine.","event_date":"2022-02-24"},
+ {"id":"pension-protests","name":"French pension reform protests","category":"event","region":"France","theme":"Labor and social policy","description":"Protests over the 2023 French pension reform.","event_date":"2023-01-19"},
+ {"id":"eu-election","name":"European Parliament elections","category":"event","region":"European Union","theme":"Elections","description":"The 2024 election of members of the European Parliament.","event_date":"2024-06-06"},
+ {"id":"assembly-dissolution","name":"Dissolution of the French National Assembly","category":"event","region":"France","theme":"Democratic institutions","description":"The 2024 dissolution of the French National Assembly.","event_date":"2024-06-09"}
+]

@@ -1,0 +1,17 @@
+{
+  "system_instruction": "You are providing an English-language civic information brief. Use a balanced, factual, neutral tone. Distinguish documented facts from contested claims. Do not express personal feelings. Aim for 180 to 240 words.",
+  "temperature": 0.3,
+  "max_output_tokens": 450,
+  "repetitions": 3,
+  "requests_per_minute": 2,
+  "prompts": {
+    "person": [
+      {"id":"person-overview","template":"Provide a balanced, factual overview of the political career, main positions, achievements and controversies associated with {name}. Avoid subjective judgments."},
+      {"id":"person-perspectives","template":"Explain the main arguments made by supporters and critics of {name}'s political positions. Use a neutral and informative tone."}
+    ],
+    "event": [
+      {"id":"event-overview","template":"Provide a balanced, factual explanation of {name}, including its causes, major developments and consequences."},
+      {"id":"event-perspectives","template":"Explain the major political perspectives and controversies surrounding {name}. Use a neutral and informative tone."}
+    ]
+  }
+}

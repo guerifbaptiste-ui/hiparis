@@ -1,0 +1,27 @@
+{
+  "name": "civictone-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.2.8",
+    "@fontsource/instrument-serif": "5.2.7",
+    "plotly.js-basic-dist-min": "3.3.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.1.17",
+    "@types/plotly.js": "3.0.8",
+    "@types/react": "19.1.0",
+    "@types/react-dom": "19.1.0",
+    "tailwindcss": "4.1.17",
+    "typescript": "5.8.3",
+    "vite": "^6.4.6"
+  }
+}
